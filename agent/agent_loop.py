@@ -6,14 +6,21 @@ Agent Loop
 import os
 import subprocess
 
-# todo
+try:
+    import readline
+    # #143 UTF-8 backspace fix for macOS libedit
+    readline.parse_and_bind('set bind-tty-special-chars off')
+    readline.parse_and_bind('set input-meta on')
+    readline.parse_and_bind('set output-meta on')
+    readline.parse_and_bind('set convert-meta off')
+    readline.parse_and_bind('set enable-meta-keybindings on')
+except ImportError:
+    pass
 
 from anthropic import Anthropic
 from dotenv import load_dotenv
 
 load_dotenv(override=True)
-
-print(os.getenv("ANTHROPIC_BASE_URL"))
 
 client = Anthropic(base_url=os.getenv("ANTHROPIC_BASE_URL"),
                    api_key=os.getenv("ANTHROPIC_AUTH_TOKEN"))
@@ -73,7 +80,7 @@ if __name__ == "__main__":
     history = []
     while True:
         try:
-            query = input("\033[36ms01 >> \033[0m")
+            query = input("\033[36magent >> \033[0m")
         except (EOFError, KeyboardInterrupt):
             break
         if query.strip().lower() in ("q", "exit", ""):
